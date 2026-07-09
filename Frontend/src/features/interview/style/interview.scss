@@ -65,18 +65,28 @@ $severity-low: #3fb950;
 
 
     .back-to-dashboard {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
         font-size: 0.8rem;
-        font-weight: 500;
-        color: $text-muted;
+        font-weight: 600;
+        color: $text-primary;
         text-decoration: none;
-        padding: 0.5rem 0.75rem;
-        margin-bottom: 1rem;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        padding-bottom: 1rem;
-        transition: color 0.2s;
+        padding: 0.6rem 1rem;
+        margin-bottom: 1.5rem;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 0.5rem;
+        transition: all 0.2s ease-in-out;
+        width: calc(100% - 1.5rem);
+        box-sizing: border-box;
+        margin-left: 0.75rem;
 
         &:hover {
+            background: rgba($accent, 0.08);
+            border-color: rgba($accent, 0.35);
             color: $accent;
+            transform: translateX(-4px);
         }
     }
 

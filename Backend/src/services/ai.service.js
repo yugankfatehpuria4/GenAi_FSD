@@ -1,10 +1,10 @@
 const { GoogleGenAI } = require("@google/genai")
 const { z } = require("zod")
+const config = require("../config/env")
 // zod-to-json-schema removed — using native zod .toJSONSchema() instead
-const puppeteer = require("puppeteer")
 
 const ai = new GoogleGenAI({
-    apiKey: process.env.GOOGLE_GENAI_API_KEY
+    apiKey: config.googleGenAiApiKey
 })
 
 
@@ -56,25 +56,6 @@ async function generateInterviewReport({ resume, selfDescription, jobDescription
 }
 
 
-
-async function generatePdfFromHtml(htmlContent) {
-    const browser = await puppeteer.launch()
-    const page = await browser.newPage();
-    await page.setContent(htmlContent, { waitUntil: "networkidle0" })
-
-    const pdfBuffer = await page.pdf({
-        format: "A4", margin: {
-            top: "20mm",
-            bottom: "20mm",
-            left: "15mm",
-            right: "15mm"
-        }
-    })
-
-    await browser.close()
-
-    return pdfBuffer
-}
 
 const { execSync } = require("child_process");
 const fs = require("fs");
@@ -334,7 +315,13 @@ ${projItems}
     fs.writeFileSync(texPath, latexContent, 'utf8');
 
     try {
-        execSync(`PATH=$PATH:/opt/homebrew/bin:/usr/local/bin tectonic ${texPath} --outdir=${tempDir}`, { stdio: 'pipe' });
+        // Append common install locations so `tectonic` resolves on macOS (Homebrew),
+        // Linux, and Docker. Override with TECTONIC_BIN_DIR if installed elsewhere.
+        const extraPaths = [process.env.TECTONIC_BIN_DIR, '/opt/homebrew/bin', '/usr/local/bin', '/usr/bin']
+            .filter(Boolean)
+            .join(':');
+        const env = { ...process.env, PATH: `${process.env.PATH}:${extraPaths}` };
+        execSync(`tectonic "${texPath}" --outdir="${tempDir}"`, { stdio: 'pipe', env });
         const pdfBuffer = fs.readFileSync(pdfPath);
 
         // Clean up

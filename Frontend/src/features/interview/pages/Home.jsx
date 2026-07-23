@@ -85,6 +85,17 @@ const Home = () => {
                 <p>Let our AI analyze the job requirements and your unique profile to build a winning strategy.</p>
             </header>
 
+            {/* Live Mock Interview CTA */}
+            <div className='mock-cta' onClick={() => navigate('/mock')} role="button" tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter') navigate('/mock') }}>
+                <div className='mock-cta__left'>
+                    <span className='mock-cta__pill'>NEW · Voice-Powered</span>
+                    <h2>Live AI Mock Interview 🎙️</h2>
+                    <p>The AI interviewer asks questions aloud, listens to your spoken answers, and scores each one in real time.</p>
+                </div>
+                <button className='mock-cta__btn'>Start Practicing →</button>
+            </div>
+
             {/* Main Card */}
             <div className='interview-card'>
                 <div className='interview-card__body'>

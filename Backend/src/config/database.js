@@ -1,10 +1,14 @@
 const mongoose = require('mongoose');
+const config = require('./env');
+
 async function connectToDB() {
     try {
-        await mongoose.connect(process.env.MONGO_URI);
+        await mongoose.connect(config.mongoUri);
         console.log('Connected to MongoDB');
     } catch (error) {
-        console.log(error);
+        console.error('MongoDB connection error:', error.message);
+        // Without a database the app cannot function — exit so the platform can restart it.
+        process.exit(1);
     }
 }
 

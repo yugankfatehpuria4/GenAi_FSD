@@ -1,0 +1,303 @@
+@use 'sass:color';
+
+$bg-page:      #0d1117;
+$bg-card:      #161b22;
+$bg-panel:     #1c2230;
+$bg-input:     #1e2535;
+$border:       #2a3348;
+$text:         #e6edf3;
+$muted:        #7d8590;
+$accent:       #ff2d78;
+$accent-2:     #ff6b9d;
+$good:         #2ecc71;
+$mid:          #f1c40f;
+$low:          #ff5b6e;
+$font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+.mock-page {
+    min-height: 100vh;
+    background:
+        radial-gradient(1000px 600px at 80% -10%, rgba($accent, 0.12), transparent 60%),
+        radial-gradient(800px 500px at 0% 10%, rgba(80, 120, 255, 0.08), transparent 55%),
+        $bg-page;
+    color: $text;
+    font-family: $font;
+}
+
+// ── Nav ───────────────────────────────────────────────────────────────────────
+.mock-nav {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    &__logo { font-weight: 800; letter-spacing: -0.02em; cursor: pointer; }
+    &__back {
+        color: $muted; text-decoration: none; font-size: 0.9rem; font-weight: 600;
+        transition: color 0.2s;
+        &:hover { color: $text; }
+    }
+}
+
+.mock-eyebrow {
+    display: inline-block;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    color: $accent-2;
+    background: rgba($accent, 0.1);
+    border: 1px solid rgba($accent, 0.25);
+    padding: 0.3rem 0.7rem; border-radius: 999px;
+    margin-bottom: 1rem;
+}
+
+.grad {
+    background: linear-gradient(100deg, $accent, $accent-2);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+// ── Buttons ──────────────────────────────────────────────────────────────────
+.mock-btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    border: none; border-radius: 0.7rem; cursor: pointer;
+    font-size: 0.95rem; font-weight: 700; padding: 0.8rem 1.4rem;
+    text-decoration: none; transition: transform 0.15s, filter 0.2s, background 0.2s;
+
+    &--primary {
+        background: linear-gradient(100deg, $accent, $accent-2); color: white;
+        box-shadow: 0 8px 24px -8px rgba($accent, 0.6);
+        &:hover { filter: brightness(1.08); }
+    }
+    &--ghost {
+        background: rgba(255,255,255,0.04); color: $text; border: 1px solid $border;
+        &:hover { background: rgba(255,255,255,0.08); }
+    }
+    &:active { transform: scale(0.96); }
+}
+
+// ── Setup ────────────────────────────────────────────────────────────────────
+.mock-setup {
+    max-width: 640px; margin: 0 auto; padding: 2rem 1.5rem 4rem; text-align: center;
+
+    h1 { font-size: 2.4rem; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 1rem; }
+    &__lead { color: $muted; font-size: 1.05rem; line-height: 1.6; max-width: 520px; margin: 0 auto 2rem; }
+
+    &__card {
+        background: rgba($bg-card, 0.7);
+        border: 1px solid $border; border-radius: 1.2rem;
+        padding: 1.8rem; text-align: left; backdrop-filter: blur(12px);
+        box-shadow: 0 20px 60px -30px rgba(0,0,0,0.8);
+    }
+}
+
+.mock-field {
+    display: block; margin-bottom: 1.2rem;
+    span { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; }
+    em { color: $accent; font-style: normal; }
+    em.optional { color: $muted; font-weight: 400; font-size: 0.8rem; }
+    input, textarea {
+        width: 100%; background: $bg-input; border: 1px solid $border;
+        border-radius: 0.6rem; color: $text; padding: 0.75rem 0.9rem;
+        font-family: inherit; font-size: 0.95rem; resize: vertical;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        &:focus { outline: none; border-color: $accent; box-shadow: 0 0 0 3px rgba($accent, 0.15); }
+        &::placeholder { color: color.adjust($muted, $lightness: -8%); }
+    }
+}
+
+.mock-tips {
+    list-style: none; padding: 0; margin: 2rem auto 0; max-width: 480px;
+    display: flex; flex-direction: column; gap: 0.6rem;
+    li { color: $muted; font-size: 0.9rem; }
+}
+
+.mock-warn {
+    background: rgba($mid, 0.1); border: 1px solid rgba($mid, 0.35);
+    color: color.adjust($mid, $lightness: 15%); border-radius: 0.6rem;
+    padding: 0.8rem 1rem; font-size: 0.85rem; margin-bottom: 1.2rem; text-align: left;
+}
+.mock-error { color: $low; font-size: 0.85rem; margin: 0.2rem 0 0.8rem; }
+
+// ── Loading ──────────────────────────────────────────────────────────────────
+.mock-loading {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: $bg-page; color: $text; gap: 1.5rem;
+    &__orb {
+        width: 80px; height: 80px; border-radius: 50%;
+        background: conic-gradient(from 0deg, $accent, $accent-2, #5078ff, $accent);
+        animation: spin 1.1s linear infinite; filter: blur(2px);
+        box-shadow: 0 0 40px rgba($accent, 0.5);
+    }
+    p { color: $muted; font-size: 1rem; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// ── Run / interview stage ────────────────────────────────────────────────────
+.mock-run { max-width: 760px; margin: 0 auto; padding: 1rem 1.5rem 4rem; }
+
+.mock-run__progress {
+    display: flex; align-items: center; gap: 1rem;
+    font-size: 0.8rem; color: $muted; margin-bottom: 2rem;
+    .mock-run__bar {
+        flex: 1; height: 6px; background: $bg-input; border-radius: 999px; overflow: hidden;
+        div { height: 100%; background: linear-gradient(90deg, $accent, $accent-2); transition: width 0.4s ease; }
+    }
+}
+
+.mock-stage {
+    text-align: center; margin-bottom: 2rem;
+    display: flex; flex-direction: column; align-items: center; gap: 1rem;
+}
+
+.mock-avatar {
+    position: relative; width: 96px; height: 96px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 30% 30%, $accent-2, $accent);
+    box-shadow: 0 0 0 6px rgba($accent, 0.12);
+
+    &__core { font-weight: 800; font-size: 1.4rem; color: white; z-index: 2; }
+    &__wave {
+        position: absolute; inset: 0; border-radius: 50%;
+        border: 2px solid rgba($accent, 0.5); opacity: 0;
+    }
+    &.is-speaking &__wave { animation: wave 1.4s ease-out infinite; }
+}
+@keyframes wave {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(1.6); opacity: 0; }
+}
+
+.mock-question {
+    font-size: 1.5rem; line-height: 1.35; letter-spacing: -0.02em; max-width: 620px;
+}
+.mock-replay {
+    background: none; border: 1px solid $border; color: $muted;
+    border-radius: 999px; padding: 0.4rem 0.9rem; font-size: 0.8rem; cursor: pointer;
+    transition: all 0.2s;
+    &:hover:not(:disabled) { color: $text; border-color: $accent; }
+    &:disabled { opacity: 0.6; cursor: default; }
+}
+
+.chip {
+    display: inline-block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; padding: 0.25rem 0.6rem; border-radius: 999px;
+    &--technical { background: rgba(80,120,255,0.15); color: #8ea6ff; border: 1px solid rgba(80,120,255,0.3); }
+    &--behavioral { background: rgba($accent,0.15); color: $accent-2; border: 1px solid rgba($accent,0.3); }
+    &--skip { background: rgba($muted,0.15); color: $muted; border: 1px solid rgba($muted,0.3); }
+}
+
+// ── Answer capture ───────────────────────────────────────────────────────────
+.mock-answer {
+    background: rgba($bg-card, 0.7); border: 1px solid $border; border-radius: 1rem;
+    padding: 1.5rem; backdrop-filter: blur(10px);
+
+    &__mic { display: flex; align-items: center; gap: 1rem; justify-content: center; margin-bottom: 1.2rem; }
+    &__text {
+        width: 100%; background: $bg-input; border: 1px solid $border; border-radius: 0.7rem;
+        color: $text; padding: 0.9rem 1rem; font-family: inherit; font-size: 0.98rem; line-height: 1.5;
+        resize: vertical;
+        &:focus { outline: none; border-color: $accent; }
+    }
+    &__actions { display: flex; justify-content: flex-end; gap: 0.8rem; margin-top: 1.2rem; }
+}
+
+.mic-btn {
+    position: relative; width: 64px; height: 64px; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer; color: white;
+    background: linear-gradient(100deg, $accent, $accent-2); border: none;
+    box-shadow: 0 8px 24px -8px rgba($accent, 0.6); transition: transform 0.15s;
+    &:hover:not(:disabled) { transform: scale(1.05); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+    &.is-live { background: linear-gradient(100deg, $low, #ff8a95); }
+    &__pulse {
+        position: absolute; inset: -6px; border-radius: 50%;
+        border: 3px solid rgba($low, 0.6); animation: pulse 1.2s ease-out infinite;
+    }
+}
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+.mic-status { color: $muted; font-size: 0.9rem; }
+
+// ── Feedback ─────────────────────────────────────────────────────────────────
+.mock-feedback {
+    background: rgba($bg-card, 0.8); border: 1px solid $border; border-radius: 1rem;
+    padding: 1.5rem; animation: rise 0.4s ease;
+
+    &__head { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1.3rem;
+        h3 { font-size: 1.1rem; } }
+    &__ans { color: $muted; font-size: 0.88rem; margin-top: 0.3rem; font-style: italic; }
+    &__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.fb-block {
+    border-radius: 0.7rem; padding: 1rem 1.1rem;
+    h4 { font-size: 0.85rem; margin-bottom: 0.6rem; }
+    ul { margin: 0; padding-left: 1.1rem; }
+    li { font-size: 0.88rem; color: $text; margin-bottom: 0.35rem; line-height: 1.45; }
+    &--good { background: rgba($good, 0.08); border: 1px solid rgba($good, 0.25); h4 { color: $good; } }
+    &--improve { background: rgba($mid, 0.08); border: 1px solid rgba($mid, 0.25); h4 { color: color.adjust($mid, $lightness: 12%); } }
+}
+.fb-model {
+    margin-top: 1rem; background: rgba(80,120,255,0.07); border: 1px solid rgba(80,120,255,0.22);
+    border-radius: 0.7rem; padding: 1rem 1.1rem;
+    h4 { font-size: 0.85rem; color: #8ea6ff; margin-bottom: 0.4rem; }
+    p { font-size: 0.9rem; line-height: 1.5; color: $text; }
+}
+.fb-followup { margin-top: 1rem; font-size: 0.88rem; color: $muted; }
+
+// ── Score ring ───────────────────────────────────────────────────────────────
+.score-ring {
+    position: relative; display: grid; place-items: center; flex-shrink: 0;
+    &__track { stroke: $bg-input; }
+    &__value { transition: stroke-dashoffset 0.7s ease; }
+    &__label { position: absolute; font-weight: 800; font-size: 0.95rem; }
+    &--high &__value { stroke: $good; } &--high &__label { color: $good; }
+    &--mid  &__value { stroke: $mid; }  &--mid  &__label { color: color.adjust($mid, $lightness: 10%); }
+    &--low  &__value { stroke: $low; }  &--low  &__label { color: $low; }
+}
+
+// ── Summary ──────────────────────────────────────────────────────────────────
+.mock-summary { max-width: 860px; margin: 0 auto; padding: 1rem 1.5rem 4rem;
+
+    &__hero {
+        display: flex; align-items: center; gap: 2rem; margin-bottom: 2.5rem;
+        background: rgba($bg-card, 0.6); border: 1px solid $border; border-radius: 1.2rem;
+        padding: 2rem;
+        h1 { font-size: 1.8rem; letter-spacing: -0.02em; margin: 0.3rem 0; }
+        p { color: $muted; line-height: 1.6; }
+    }
+    &__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 2.5rem; }
+    &__actions { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+}
+.mock-col {
+    border-radius: 1rem; padding: 1.3rem 1.4rem;
+    h3 { font-size: 1rem; margin-bottom: 0.8rem; }
+    ul { margin: 0; padding-left: 1.1rem; }
+    li { margin-bottom: 0.5rem; line-height: 1.5; font-size: 0.92rem; }
+    &--good { background: rgba($good, 0.07); border: 1px solid rgba($good, 0.22); }
+    &--improve { background: rgba($mid, 0.07); border: 1px solid rgba($mid, 0.22); }
+}
+.mock-breakdown__title { font-size: 1.3rem; margin-bottom: 1.2rem; }
+.mock-breakdown { display: flex; flex-direction: column; gap: 1rem; }
+.mock-review {
+    background: rgba($bg-card, 0.6); border: 1px solid $border; border-radius: 0.9rem; padding: 1.2rem;
+    &__head { display: flex; align-items: center; gap: 1rem;
+        p { flex: 1; font-weight: 600; line-height: 1.4; } }
+    &__body { margin-top: 1rem; border-top: 1px solid $border; padding-top: 1rem;
+        p { font-size: 0.9rem; line-height: 1.5; margin-bottom: 0.5rem; }
+        strong { color: $text; } }
+    &__ans { color: $muted; }
+    &__fix { color: color.adjust($mid, $lightness: 12%); }
+    &__model { color: #8ea6ff; }
+}
+
+// ── Responsive ───────────────────────────────────────────────────────────────
+@media (max-width: 640px) {
+    .mock-feedback__grid, .mock-summary__cols { grid-template-columns: 1fr; }
+    .mock-summary__hero { flex-direction: column; text-align: center; }
+    .mock-setup h1 { font-size: 1.9rem; }
+    .mock-question { font-size: 1.25rem; }
+}

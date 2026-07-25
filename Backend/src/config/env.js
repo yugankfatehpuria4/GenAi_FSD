@@ -8,6 +8,9 @@ const config = {
   mongoUri: process.env.MONGO_URI,
   jwtSecret: process.env.JWT_SECRET,
   googleGenAiApiKey: process.env.GOOGLE_GENAI_API_KEY,
+  // Optional. When set, slow LaTeX compiles run on a BullMQ worker instead of
+  // blocking the API event loop. Without it the app falls back to inline compiles.
+  redisUrl: process.env.REDIS_URL || '',
   // Comma-separated list of allowed frontend origins.
   clientOrigins: (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
     .split(',')

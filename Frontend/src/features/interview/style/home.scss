@@ -571,3 +571,11 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 @media (max-width: 720px) {
     .mock-cta { flex-direction: column; align-items: flex-start; }
 }
+
+// Live byte counter shown during SSE streaming.
+.loader-bytes {
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+    color: #7d8590;
+    font-variant-numeric: tabular-nums;
+}

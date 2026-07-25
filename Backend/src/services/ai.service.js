@@ -55,6 +55,47 @@ async function generateInterviewReport({ resume, selfDescription, jobDescription
 
 }
 
+/**
+ * Streaming variant of generateInterviewReport.
+ *
+ * Gemini returns the structured JSON incrementally. We forward each chunk to the
+ * caller via `onChunk` so the UI can show real progress instead of a fake spinner,
+ * then parse the accumulated text once the stream completes.
+ *
+ * @param {(text: string, accumulatedLength: number) => void} onChunk
+ * @returns {Promise<object>} the parsed interview report
+ */
+async function generateInterviewReportStream({ resume, selfDescription, jobDescription }, onChunk) {
+    const prompt = `Generate an interview report for a candidate with the following details:
+                        Resume: ${resume}
+                        Self Description: ${selfDescription}
+                        Job Description: ${jobDescription}
+`
+
+    const stream = await ai.models.generateContentStream({
+        model: "gemini-2.5-flash",
+        contents: prompt,
+        config: {
+            responseMimeType: "application/json",
+            responseSchema: interviewReportSchema.toJSONSchema(),
+        }
+    })
+
+    let accumulated = ""
+    for await (const chunk of stream) {
+        const text = chunk.text
+        if (!text) continue
+        accumulated += text
+        if (onChunk) onChunk(text, accumulated.length)
+    }
+
+    if (!accumulated.trim()) {
+        throw new Error("The AI returned an empty response.")
+    }
+
+    return JSON.parse(accumulated)
+}
+
 
 
 const { execSync } = require("child_process");
@@ -307,10 +348,26 @@ ${projItems}
 \\end{document}
 `;
 
+    return compileLatexToPdf(latexContent);
+}
+
+/**
+ * Compiles a LaTeX document to a PDF buffer using Tectonic.
+ *
+ * NOTE: `execSync` blocks the Node event loop for the duration of the compile.
+ * In production this runs inside a BullMQ worker process (see services/pdf.queue.js)
+ * so the API process stays responsive; the inline path is the local/no-Redis fallback.
+ */
+function compileLatexToPdf(latexContent) {
     const tempId = `resume_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
     const tempDir = os.tmpdir();
     const texPath = path.join(tempDir, `${tempId}.tex`);
     const pdfPath = path.join(tempDir, `${tempId}.pdf`);
+
+    const cleanup = () => {
+        if (fs.existsSync(texPath)) fs.unlinkSync(texPath);
+        if (fs.existsSync(pdfPath)) fs.unlinkSync(pdfPath);
+    };
 
     fs.writeFileSync(texPath, latexContent, 'utf8');
 
@@ -321,25 +378,23 @@ ${projItems}
             .filter(Boolean)
             .join(':');
         const env = { ...process.env, PATH: `${process.env.PATH}:${extraPaths}` };
-        execSync(`tectonic "${texPath}" --outdir="${tempDir}"`, { stdio: 'pipe', env });
+        execSync(`tectonic "${texPath}" --outdir="${tempDir}"`, { stdio: 'pipe', env, timeout: 60000 });
         const pdfBuffer = fs.readFileSync(pdfPath);
-
-        // Clean up
-        if (fs.existsSync(texPath)) fs.unlinkSync(texPath);
-        if (fs.existsSync(pdfPath)) fs.unlinkSync(pdfPath);
-
+        cleanup();
         return pdfBuffer;
     } catch (error) {
         console.error("LaTeX compilation error:", error.message);
         if (error.stdout) console.error("Tectonic stdout:", error.stdout.toString());
         if (error.stderr) console.error("Tectonic stderr:", error.stderr.toString());
-
-        // Cleanup
-        if (fs.existsSync(texPath)) fs.unlinkSync(texPath);
-        if (fs.existsSync(pdfPath)) fs.unlinkSync(pdfPath);
-
+        cleanup();
         throw new Error("Failed to compile LaTeX resume. Please check input syntax.");
     }
 }
 
-module.exports = { generateInterviewReport, generateResumePdf }
+module.exports = {
+    generateInterviewReport,
+    generateInterviewReportStream,
+    generateResumePdf,
+    compileLatexToPdf,
+    cleanLatexString,
+}

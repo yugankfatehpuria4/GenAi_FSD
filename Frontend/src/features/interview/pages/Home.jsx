@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import "../style/home.scss"
 import { useInterview } from '../hooks/useInterview.js'
 import { useNavigate } from 'react-router'
@@ -6,10 +6,9 @@ import { useAuth } from '../../auth/hooks/useAuth'
 
 const Home = () => {
     const { user, handleLogout } = useAuth()
-    const { loading, generateReport,reports } = useInterview()
+    const { loading, progress, generateReportStreaming, reports } = useInterview()
     const [ jobDescription, setJobDescription ] = useState("")
     const [ selfDescription, setSelfDescription ] = useState("")
-    const [ loadingMessage, setLoadingMessage ] = useState("Analyzing your profile...")
     const resumeInputRef = useRef()
 
     const navigate = useNavigate()
@@ -21,33 +20,12 @@ const Home = () => {
 
     const handleGenerateReport = async () => {
         const resumeFile = resumeInputRef.current?.files?.[ 0 ]
-        const data = await generateReport({ jobDescription, selfDescription, resumeFile })
+        const data = await generateReportStreaming({ jobDescription, selfDescription, resumeFile })
         const reportId = data?._id?.$oid || data?._id;
         if (reportId) {
             navigate(`/interview/${reportId}`)
         }
     }
-
-    useEffect(() => {
-        if (!loading) return;
-        const messages = [
-            "Uploading resume...",
-            "Analyzing candidate profile...",
-            "Matching against job description...",
-            "Identifying skill gaps...",
-            "Formulating preparation plan...",
-            "Generating mock questions...",
-            "Finalizing your strategy..."
-        ];
-        let index = 0;
-        const interval = setInterval(() => {
-            if (index < messages.length - 1) {
-                index++;
-                setLoadingMessage(messages[index]);
-            }
-        }, 3000);
-        return () => clearInterval(interval);
-    }, [loading]);
 
     if (loading) {
         return (
@@ -58,7 +36,11 @@ const Home = () => {
                     </div>
                     <div className="loader-glow"></div>
                     <h1 className="loader-title">Generating Strategy</h1>
-                    <p className="loader-subtitle">{loadingMessage}</p>
+                    {/* Real progress streamed from the server, not a timed illusion. */}
+                    <p className="loader-subtitle">{progress.stage || "Starting up..."}</p>
+                    {progress.bytes > 0 && (
+                        <p className="loader-bytes">{(progress.bytes / 1024).toFixed(1)} KB received — live from the model</p>
+                    )}
                 </div>
             </main>
         )

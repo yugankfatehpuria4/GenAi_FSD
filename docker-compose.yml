@@ -1,0 +1,55 @@
+# Full local stack: API + PDF worker + MongoDB + Redis.
+# Usage:  docker compose up --build
+#
+# Create Backend/.env first (copy Backend/.env.example) and set
+# GOOGLE_GENAI_API_KEY. MONGO_URI and REDIS_URL are overridden below.
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  api:
+    build: ./Backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./Backend/.env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MONGO_URI: mongodb://mongo:27017/genai_fsd
+      REDIS_URL: redis://redis:6379
+      CLIENT_ORIGIN: http://localhost:5173
+    depends_on:
+      - mongo
+      - redis
+
+  # Separate process so blocking LaTeX compiles never stall the API event loop.
+  worker:
+    build: ./Backend
+    restart: unless-stopped
+    command: ["node", "worker.js"]
+    env_file:
+      - ./Backend/.env
+    environment:
+      NODE_ENV: production
+      MONGO_URI: mongodb://mongo:27017/genai_fsd
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - mongo
+      - redis
+
+volumes:
+  mongo-data:

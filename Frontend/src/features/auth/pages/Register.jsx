@@ -10,12 +10,12 @@ const Register = () => {
     const [email, setemail] = useState("")
     const [password, setpassword] = useState("")
 
-    const {loading, handleRegister} = useAuth();
+    const {loading, error, handleRegister} = useAuth();
 
     const handlesubmit = async (e) => {
         e.preventDefault();
-        await handleRegister({username, email, password});
-        navigate("/dashboard");
+        const success = await handleRegister({username, email, password});
+        if (success) navigate("/dashboard");
     }
     if(loading){
         return (<main>
@@ -97,6 +97,7 @@ const Register = () => {
                                 autoComplete="new-password"
                             />
                         </div>
+                        {error && <p className="auth-error">{error}</p>}
                         <button className='button primary-button auth-submit' type='submit'>Register</button>
                     </form>
 

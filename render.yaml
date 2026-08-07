@@ -1,9 +1,10 @@
-# Render Blueprint — deploys the whole stack from one file.
+# Render Blueprint — deploys the backend (API + worker + Redis) from one file.
+# The frontend is deployed separately on Vercel (see Frontend/vercel.json).
 #
 # In the Render dashboard: New → Blueprint → connect this repo.
-# Render creates all three services below; you then fill in the secrets marked
+# Render creates the services below; you then fill in the secrets marked
 # `sync: false` (MONGO_URI, GOOGLE_GENAI_API_KEY) and set CLIENT_ORIGIN to your
-# deployed frontend URL.
+# Vercel frontend URL.
 
 services:
   # ── API (Docker, so the Tectonic LaTeX binary is available) ────────────────
@@ -55,21 +56,6 @@ services:
           name: interviewmaster-redis
           type: redis
           property: connectionString
-
-  # ── Frontend (static site) ─────────────────────────────────────────────────
-  - type: web
-    name: interviewmaster-web
-    runtime: static
-    buildCommand: cd Frontend && npm ci && npm run build
-    staticPublishPath: ./Frontend/dist
-    envVars:
-      - key: VITE_API_URL
-        sync: false              # e.g. https://interviewmaster-api.onrender.com
-    routes:
-      # SPA fallback so client-side routes (/dashboard, /mock/:id) resolve.
-      - type: rewrite
-        source: /*
-        destination: /index.html
 
   # ── Redis for the BullMQ queue ─────────────────────────────────────────────
   - type: redis

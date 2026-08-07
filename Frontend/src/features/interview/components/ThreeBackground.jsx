@@ -107,9 +107,10 @@ const ThreeBackground = () => {
 
     // --- Animation loop ---
     const clock = new THREE.Clock();
+    let animationFrameId;
 
     const animate = () => {
-      requestAnimationFrame(animate);
+      animationFrameId = requestAnimationFrame(animate);
 
       const elapsedTime = clock.getElapsedTime();
 
@@ -131,6 +132,7 @@ const ThreeBackground = () => {
 
     // --- Cleanup ---
     return () => {
+      cancelAnimationFrame(animationFrameId);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
       if (container && renderer.domElement) {

@@ -240,6 +240,17 @@ $accent: #2f81f7;
         }
     }
 
+    .auth-error {
+        margin: 0;
+        padding: 0.7rem 0.9rem;
+        border-radius: 0.6rem;
+        background: rgba(#f85149, 0.12);
+        border: 1px solid rgba(#f85149, 0.3);
+        color: #ffb4ab;
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+
     .auth-switch {
         margin: 0;
         color: $text-muted;

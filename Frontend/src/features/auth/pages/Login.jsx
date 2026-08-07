@@ -5,14 +5,14 @@ import { useState } from 'react';
 import ThreeBackground from '../../interview/components/ThreeBackground';
 
 const Login = () => {
-    const {loading,handleLogin} = useAuth();
+    const {loading,error,handleLogin} = useAuth();
     const [email, setemail] = useState("");
     const [password, setpassword] = useState("");
     const navigate = useNavigate();
     const handlesubmit = async(e) => {
         e.preventDefault();
-        await handleLogin({email,password});
-        navigate("/dashboard");
+        const success = await handleLogin({email,password});
+        if (success) navigate("/dashboard");
     }
     if(loading){
         return (<main>
@@ -82,6 +82,7 @@ const Login = () => {
                                 autoComplete="current-password"
                             />
                         </div>
+                        {error && <p className="auth-error">{error}</p>}
                         <button className='button primary-button auth-submit' type='submit'>Login</button>
                     </form>
 

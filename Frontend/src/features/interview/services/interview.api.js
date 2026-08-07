@@ -1,9 +1,8 @@
 import axios from "axios";
+import { API_ORIGIN } from "../../../lib/apiBase";
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL
-        ? `${import.meta.env.VITE_API_URL}/api/interview`
-        : "http://localhost:3000/api/interview",
+    baseURL: `${API_ORIGIN}/api/interview`,
     withCredentials: true,
 });
 
@@ -33,9 +32,6 @@ const generateInterviewReport = async (resumeFile, selfDescription, jobDescripti
 
     return response.data;
 }
-
-// Base origin without the /api/interview suffix, for raw fetch calls.
-const API_ORIGIN = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 /**
  * Streaming report generation over Server-Sent Events.

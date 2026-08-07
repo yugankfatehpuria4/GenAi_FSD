@@ -1,9 +1,8 @@
 import axios from "axios";
+import { API_ORIGIN } from "../../../lib/apiBase";
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL
-        ? `${import.meta.env.VITE_API_URL}/api/mock`
-        : "http://localhost:3000/api/mock",
+    baseURL: `${API_ORIGIN}/api/mock`,
     withCredentials: true,
 });
 

@@ -12,9 +12,11 @@ const config = {
   // blocking the API event loop. Without it the app falls back to inline compiles.
   redisUrl: process.env.REDIS_URL || '',
   // Comma-separated list of allowed frontend origins.
+  // Trailing slashes are stripped: browsers send Origin without one, so a
+  // configured "https://app.vercel.app/" would never match and CORS would fail.
   clientOrigins: (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean),
 };
 

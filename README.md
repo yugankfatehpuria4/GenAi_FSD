@@ -256,21 +256,21 @@ All routes except register/login require an authenticated session cookie.
 
 ## Deployment
 
-### Option A — Render Blueprint (recommended, one platform)
+### Backend — Render Blueprint
 
-[`render.yaml`](render.yaml) defines the API, worker, static frontend, and Redis in a single file.
+[`render.yaml`](render.yaml) defines the API service. It has no worker/Redis by default — Render's background worker service type requires billing info on file, so PDF resumes compile inline in the API process instead of on a queue (see [Why the worker is a separate process](#why-the-worker-is-a-separate-process)). Add a `worker` + `redis` service back to `render.yaml` once your account supports it for non-blocking compiles under concurrent load.
 
 1. Create a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster and copy the connection string.
 2. Push this repo to GitHub.
 3. In Render: **New → Blueprint** → select the repo.
 4. Fill the secrets Render prompts for: `MONGO_URI`, `GOOGLE_GENAI_API_KEY`.
-5. Set `CLIENT_ORIGIN` on the API to the frontend URL, and `VITE_API_URL` on the frontend to the API URL.
+5. Set `CLIENT_ORIGIN` on the API to your frontend URL (below) once you have it.
 
-`JWT_SECRET` and `REDIS_URL` are wired automatically.
+`JWT_SECRET` is generated automatically.
 
-### Option B — Vercel (frontend) + Render (backend)
+### Frontend — Vercel
 
-Vercel runs serverless functions and **cannot host this backend** — it needs a persistent process and the Tectonic binary. Deploy the API to Render (Option A), then import `Frontend/` into Vercel; [`vercel.json`](Frontend/vercel.json) sets the SPA rewrite. Add `VITE_API_URL` in the Vercel project settings.
+Vercel runs serverless functions and **cannot host this backend** — it needs a persistent process and the Tectonic binary. Deploy the API to Render (above), then import `Frontend/` into Vercel with **Root Directory** set to `Frontend`; [`vercel.json`](Frontend/vercel.json) sets the SPA rewrite. Add `VITE_API_URL` in the Vercel project settings, pointing at the Render API URL — then go back to Render and set `CLIENT_ORIGIN` to the Vercel URL.
 
 > **Note:** the voice mock interview requires **HTTPS** — browsers block microphone access on plain HTTP. Both platforms provide TLS automatically.
 

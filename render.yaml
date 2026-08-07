@@ -1,8 +1,14 @@
-# Render Blueprint — deploys the backend (API + worker + Redis) from one file.
+# Render Blueprint — deploys the backend API from one file.
 # The frontend is deployed separately on Vercel (see Frontend/vercel.json).
 #
+# No worker/Redis service: BullMQ background workers require a Render plan
+# with billing info on file. The app degrades gracefully without REDIS_URL —
+# resume PDFs compile inline in the API process instead of on a queue. Add
+# a worker + redis service back later (see git history) once your account
+# supports it, for non-blocking PDF compiles under concurrent load.
+#
 # In the Render dashboard: New → Blueprint → connect this repo.
-# Render creates the services below; you then fill in the secrets marked
+# Render creates the service below; you then fill in the secrets marked
 # `sync: false` (MONGO_URI, GOOGLE_GENAI_API_KEY) and set CLIENT_ORIGIN to your
 # Vercel frontend URL.
 
@@ -28,38 +34,3 @@ services:
         sync: false              # paste your Gemini API key
       - key: CLIENT_ORIGIN
         sync: false              # e.g. https://interviewmaster.vercel.app
-      - key: REDIS_URL
-        fromService:
-          name: interviewmaster-redis
-          type: redis
-          property: connectionString
-
-  # ── PDF worker (same image, different entrypoint) ──────────────────────────
-  - type: worker
-    name: interviewmaster-worker
-    runtime: docker
-    dockerfilePath: ./Backend/Dockerfile
-    dockerContext: ./Backend
-    plan: free
-    dockerCommand: node worker.js
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: MONGO_URI
-        sync: false
-      - key: GOOGLE_GENAI_API_KEY
-        sync: false
-      - key: JWT_SECRET
-        sync: false
-      - key: REDIS_URL
-        fromService:
-          name: interviewmaster-redis
-          type: redis
-          property: connectionString
-
-  # ── Redis for the BullMQ queue ─────────────────────────────────────────────
-  - type: redis
-    name: interviewmaster-redis
-    plan: free
-    maxmemoryPolicy: noeviction  # required by BullMQ — jobs must not be evicted
-    ipAllowList: []              # internal-only access
